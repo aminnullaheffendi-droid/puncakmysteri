@@ -88,16 +88,113 @@ p{
   margin-bottom:14px;
 }
 
+.btn-group{
+  display:flex;
+  gap:10px;
+  margin-top:5px;
+  justify-content:center;
+  align-items:center;
+}
+
 .start-btn{
+  flex:1;
   border:none;
   padding:14px 28px;
+  min-height:50px;
   border-radius:14px;
   cursor:pointer;
   font-family:'Orbitron',sans-serif;
+  font-size:14px;
   font-weight:700;
+  letter-spacing:.5px;
   color:#111;
   background:linear-gradient(180deg,#ffe082,#ffb300);
   box-shadow:0 0 18px rgba(255,215,0,.45);
+  transition:.3s;
+}
+
+.register-btn{
+  flex:.95;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:50px;
+  padding:0 16px;
+  border-radius:14px;
+  text-decoration:none;
+  font-family:'Orbitron',sans-serif;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.5px;
+  color:#fff;
+  background:linear-gradient(180deg,#ff5a5a 0%,#ff1f1f 50%,#c70000 100%);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 0 10px rgba(255,0,0,.4),0 0 20px rgba(255,0,0,.3);
+  transition:.3s;
+}
+
+.register-btn:hover,
+.start-btn:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.08);
+}
+
+.register-btn:hover{
+  box-shadow:0 0 15px rgba(255,0,0,.7),0 0 30px rgba(255,0,0,.5);
+}
+
+.last-claim{
+  display:none;
+  margin-top:18px;
+  padding:16px 12px;
+  border-radius:16px;
+  background:rgba(255,215,0,.08);
+  border:1px solid rgba(255,215,0,.55);
+  box-shadow:0 0 22px rgba(255,215,0,.22);
+}
+
+.last-claim-title{
+  font-family:'Orbitron',sans-serif;
+  font-size:15px;
+  font-weight:900;
+  color:#ffd700;
+  margin-bottom:8px;
+}
+
+.last-claim-user{
+  font-family:'Poppins',sans-serif;
+  font-size:13px;
+  color:#fff;
+  margin-bottom:8px;
+}
+
+.last-claim-prize{
+  font-family:'Orbitron',sans-serif;
+  font-size:30px;
+  font-weight:900;
+  color:#00ff88;
+  text-shadow:0 0 12px rgba(0,255,136,.75);
+  margin-bottom:8px;
+}
+
+.last-claim-info{
+  font-family:'Poppins',sans-serif;
+  font-size:12px;
+  color:#ddd;
+  margin-bottom:12px;
+}
+
+.last-claim a{
+  display:inline-block;
+  padding:12px 20px;
+  border-radius:14px;
+  text-decoration:none;
+  font-family:'Orbitron',sans-serif;
+  font-size:13px;
+  font-weight:900;
+  color:#111;
+  background:linear-gradient(180deg,#fff1a8,#ffb300);
+  box-shadow:0 0 18px rgba(255,215,0,.65);
 }
 
 #gameBox{display:none}
@@ -329,7 +426,9 @@ p{
   .gift{font-size:44px}
   .reward{font-size:18px}
   .claim-warning{font-size:15px}
-  .start-btn{width:100%}
+  .btn-group{gap:9px}
+  .start-btn{padding:13px 20px;font-size:13px}
+  .register-btn{font-size:12px;padding:0 14px}
 }
 </style>
 </head>
@@ -344,8 +443,21 @@ p{
     <div class="brand-title">MYSTERY BOX</div>
     <p>Masukkan username terlebih dahulu sebelum membuka hadiah kejutan.</p>
     <input type="text" id="username" placeholder="Masukkan username">
-    <button class="start-btn" onclick="mulaiGame()">MULAI</button>
+
+    <div class="btn-group">
+      <button class="start-btn" onclick="mulaiGame()">MULAI</button>
+      <a href="https://shorthe.link/rfpuncak" target="_blank" class="register-btn">DAFTAR</a>
+    </div>
+
     <div class="error" id="errorMsg"></div>
+
+    <div class="last-claim" id="lastClaimBox">
+      <div class="last-claim-title">🎁 HADIAH TERAKHIR USERNAME INI</div>
+      <div class="last-claim-user" id="lastClaimUser"></div>
+      <div class="last-claim-prize" id="lastClaimPrize"></div>
+      <div class="last-claim-info" id="lastClaimInfo"></div>
+      <a href="https://v2.zopim.com/widget/livechat.html?key=5m6lOZKWISyhAwki4ViNwguDdmyQkWF2" target="_blank">KLAIM HADIAH</a>
+    </div>
   </div>
 
   <div id="gameBox">
@@ -395,6 +507,7 @@ let sudahMain = false;
 let siapPilih = false;
 let runningLight;
 let audioCtx;
+let currentUsername = '';
 
 const hadiah = [
   "10RB","10RB","10RB",
@@ -424,22 +537,35 @@ function playTone(freq,duration,type="sine"){
 function mulaiGame(){
   const input = document.getElementById("username");
   const errorMsg = document.getElementById("errorMsg");
+  const lastClaimBox = document.getElementById("lastClaimBox");
   const username = input.value.trim().toLowerCase();
+
+  errorMsg.innerHTML = "";
+  lastClaimBox.style.display = "none";
 
   if(username === ""){
     errorMsg.innerHTML = "❌ Username wajib diisi.";
     return;
   }
 
-  let usedUsers = JSON.parse(localStorage.getItem("usedUsers")) || [];
+  let userRewards = JSON.parse(localStorage.getItem("userRewards")) || {};
 
-  if(usedUsers.includes(username)){
-    errorMsg.innerHTML = "❌ Username ini sudah pernah digunakan.";
+  if(userRewards[username]){
+    document.getElementById("lastClaimUser").innerHTML =
+      "Username: <b style='color:#ffd700'>" + username + "</b>";
+
+    document.getElementById("lastClaimPrize").innerHTML =
+      userRewards[username].hadiah;
+
+    document.getElementById("lastClaimInfo").innerHTML =
+      "Username ini sudah pernah bermain dan mendapatkan hadiah pada " +
+      userRewards[username].tanggal + ".";
+
+    lastClaimBox.style.display = "block";
     return;
   }
 
-  usedUsers.push(username);
-  localStorage.setItem("usedUsers", JSON.stringify(usedUsers));
+  currentUsername = username;
 
   document.getElementById("loginBox").style.display = "none";
   document.getElementById("gameBox").style.display = "block";
@@ -482,6 +608,14 @@ function openBox(box){
   sudahMain = true;
 
   const randomHadiah = hadiah[Math.floor(Math.random() * hadiah.length)];
+
+  let userRewards = JSON.parse(localStorage.getItem("userRewards")) || {};
+  userRewards[currentUsername] = {
+    hadiah: randomHadiah,
+    tanggal: new Date().toLocaleString("id-ID")
+  };
+  localStorage.setItem("userRewards", JSON.stringify(userRewards));
+
   box.classList.add("break");
 
   document.getElementById("status").innerHTML =
@@ -573,9 +707,22 @@ const waktuList = [
   "25 detik lalu"
 ];
 
+const usernames = [
+  "BUDI","RAFI","JOKO","ANDRE","FAJAR",
+  "RIZKY","DANI","ARYA","NANDA","YOGA",
+  "ALDI","REZA","DIMAS","FAHMI","AKBAR",
+  "MADANI","ALDI","SONIA","ASTRID","SELLA",
+  "KARTIKA","ANYA","RIO","SUPRI","VINO"
+];
+
 function randomUser(){
-  const num = Math.floor(100000 + Math.random() * 900000);
-  return "U******" + String(num).slice(-1);
+
+  const user =
+    usernames[Math.floor(Math.random()*usernames.length)];
+
+  return user.substring(0,2) +
+         "****" +
+         Math.floor(Math.random()*99);
 }
 
 function showWinner(){
