@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puncak4D Mystery Box</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.9)),
+    url("https://i.postimg.cc/66gdj45D/puncakjp.jpg");
+  background-size:cover;
+  background-position:center top;
+  background-attachment:fixed;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:18px;
+  color:white;
+  overflow-x:hidden;
+}
+
+body.jackpot{animation:jackpotBg .55s infinite alternate}
+
+@keyframes jackpotBg{
+  from{box-shadow:inset 0 0 80px rgba(255,215,0,.25)}
+  to{box-shadow:inset 0 0 160px rgba(255,215,0,.75)}
+}
+
+.container{
+  width:100%;
+  max-width:460px;
+  text-align:center;
+  background:rgba(0,0,0,.66);
+  border:1px solid rgba(255,215,0,.6);
+  border-radius:22px;
+  padding:22px 16px;
+  box-shadow:0 0 38px rgba(255,215,0,.3);
+  backdrop-filter:blur(8px);
+}
+
+.badge{
+  display:inline-block;
+  margin-bottom:16px;
+  padding:7px 13px;
+  border-radius:30px;
+  font-family:'Orbitron',sans-serif;
+  font-size:11px;
+  letter-spacing:1.5px;
+  background:rgba(255,215,0,.14);
+  border:1px solid rgba(255,215,0,.5);
+  color:#ffd700;
+}
+
+.brand-title{
+  font-family:'Orbitron',sans-serif;
+  font-size:28px;
+  font-weight:900;
+  color:#ffd700;
+  text-shadow:0 0 12px #ffd700,0 0 28px #ff9800;
+  margin-bottom:8px;
+}
+
+p{
+  font-family:'Poppins',sans-serif;
+  color:#eee;
+  font-size:13px;
+  margin-bottom:18px;
+}
+
+.login-box input{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:2px solid rgba(255,215,0,.7);
+  background:rgba(0,0,0,.75);
+  color:#ffd700;
+  font-family:'Poppins',sans-serif;
+  font-size:15px;
+  outline:none;
+  text-align:center;
+  margin-bottom:14px;
+}
+
+.start-btn{
+  border:none;
+  padding:14px 28px;
+  border-radius:14px;
+  cursor:pointer;
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  color:#111;
+  background:linear-gradient(180deg,#ffe082,#ffb300);
+  box-shadow:0 0 18px rgba(255,215,0,.45);
+}
+
+#gameBox{display:none}
+
+.error{
+  margin-top:13px;
+  font-family:'Poppins',sans-serif;
+  color:#ff4d4d;
+  font-size:13px;
+}
+
+.status{
+  margin-bottom:16px;
+  font-family:'Poppins',sans-serif;
+  color:#ffd700;
+  font-size:13px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.box{
+  height:105px;
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+  border:2px solid rgba(255,215,0,.72);
+  border-radius:18px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:not-allowed;
+  transition:.3s;
+  box-shadow:0 0 15px rgba(255,215,0,.18), inset 0 0 10px rgba(255,215,0,.08);
+  overflow:hidden;
+}
+
+.box.ready{cursor:pointer}
+
+.box.highlight{
+  border-color:#fff;
+  background:linear-gradient(135deg,#fff7c2,#ffd700);
+  box-shadow:0 0 12px #ffd700,0 0 28px #ffd700,0 0 50px #ffb300;
+  transform:scale(1.05);
+}
+
+.gift{
+  font-size:52px;
+  filter:drop-shadow(0 0 12px rgba(255,215,0,.85));
+  animation:giftPulse 1.2s infinite;
+}
+
+@keyframes giftPulse{
+  50%{transform:scale(1.12)}
+}
+
+.box.break .gift{animation:giftBreak .45s forwards}
+
+@keyframes giftBreak{
+  50%{transform:scale(1.5) rotate(15deg);opacity:.8}
+  100%{transform:scale(0) rotate(-25deg);opacity:0}
+}
+
+.box.open{
+  background:linear-gradient(180deg,#fff1a8,#ffb300);
+  transform:rotateY(360deg) scale(1.08);
+  box-shadow:0 0 35px gold,0 0 70px rgba(255,215,0,.9);
+}
+
+.reward{
+  font-family:'Orbitron',sans-serif;
+  font-size:22px;
+  font-weight:900;
+  color:#111;
+}
+
+.result{
+  min-height:40px;
+  margin-top:22px;
+  font-family:'Orbitron',sans-serif;
+  font-size:20px;
+  font-weight:700;
+  color:#00ff88;
+  text-shadow:0 0 10px rgba(0,255,136,.6);
+}
+
+.result.jackpot-result{
+  color:#ffd700;
+  animation:jackpotText .6s infinite alternate;
+}
+
+@keyframes jackpotText{
+  to{text-shadow:0 0 25px #fff,0 0 45px #ffd700}
+}
+
+.claim-note{
+  display:none;
+  margin-top:14px;
+  padding:14px 10px;
+  border-radius:16px;
+  background:rgba(255,0,0,.22);
+  border:2px solid #ffcc00;
+  animation:claimBlink .8s infinite alternate;
+}
+
+.claim-warning{
+  font-family:'Orbitron',sans-serif;
+  font-size:18px;
+  font-weight:900;
+  color:#ff3333;
+  text-shadow:0 0 8px #ff0000,0 0 18px #ffd700;
+}
+
+.claim-sub{
+  margin-top:6px;
+  font-family:'Poppins',sans-serif;
+  font-size:13px;
+}
+
+.claim-note a{
+  display:block;
+  margin-top:12px;
+  padding:14px 18px;
+  border-radius:14px;
+  background:linear-gradient(180deg,#fff1a8,#ffb300);
+  color:#111;
+  text-decoration:none;
+  font-family:'Orbitron',sans-serif;
+  font-size:16px;
+  font-weight:900;
+  box-shadow:0 0 22px rgba(255,215,0,.85);
+  animation:pulseClaim 1s infinite;
+}
+
+@keyframes claimBlink{
+  to{box-shadow:0 0 30px rgba(255,215,0,.95)}
+}
+
+@keyframes pulseClaim{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.045)}
+  100%{transform:scale(1)}
+}
+
+.countdown{
+  display:none;
+  margin-top:10px;
+  font-family:'Orbitron',sans-serif;
+  color:#ffd700;
+  font-size:14px;
+}
+
+.countdown.danger{
+  color:#ff3333;
+  animation:timerDanger .6s infinite alternate;
+}
+
+@keyframes timerDanger{
+  to{text-shadow:0 0 18px #ff0000}
+}
+
+.winner-list{
+  margin-top:22px;
+  padding:14px;
+  border-radius:16px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,215,0,.35);
+}
+
+.winner-list h3{
+  font-family:'Orbitron',sans-serif;
+  font-size:14px;
+  color:#ffd700;
+  margin-bottom:10px;
+}
+
+.live-winner{
+  text-align:center;
+  padding:12px 10px;
+}
+
+.winner-name{
+  font-family:'Orbitron',sans-serif;
+  font-size:17px;
+  color:#fff;
+  margin-bottom:8px;
+}
+
+.winner-prize{
+  font-family:'Orbitron',sans-serif;
+  font-size:24px;
+  font-weight:900;
+  color:#ffd700;
+  text-shadow:0 0 10px #ffd700,0 0 20px #ff9900;
+}
+
+.winner-time{
+  margin-top:6px;
+  font-family:'Poppins',sans-serif;
+  font-size:12px;
+  color:#ccc;
+}
+
+@keyframes winnerFade{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.confetti{
+  position:fixed;
+  width:10px;
+  height:10px;
+  top:-20px;
+  pointer-events:none;
+  animation:fall 3s linear forwards;
+  z-index:999;
+}
+
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+@media(max-width:480px){
+  body{align-items:flex-start;padding:12px}
+  .container{padding:18px 12px}
+  .brand-title{font-size:23px}
+  .box{height:90px}
+  .gift{font-size:44px}
+  .reward{font-size:18px}
+  .claim-warning{font-size:15px}
+  .start-btn{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="badge">🎁 PREMIUM MYSTERY BOX</div>
+
+  <div id="loginBox" class="login-box">
+    <div class="brand-title">MYSTERY BOX</div>
+    <p>Masukkan username terlebih dahulu sebelum membuka hadiah kejutan.</p>
+    <input type="text" id="username" placeholder="Masukkan username">
+    <button class="start-btn" onclick="mulaiGame()">MULAI</button>
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <div id="gameBox">
+    <div class="brand-title">MYSTERY BOX</div>
+    <p id="welcomeText"></p>
+    <div class="status" id="status">✨ Mengacak hadiah...</div>
+
+    <div class="grid">
+      <div class="box" onclick="openBox(this)"><span class="gift">🎁</span></div>
+      <div class="box" onclick="openBox(this)"><span class="gift">🎁</span></div>
+      <div class="box" onclick="openBox(this)"><span class="gift">🎁</span></div>
+      <div class="box" onclick="openBox(this)"><span class="gift">🎁</span></div>
+      <div class="box" onclick="openBox(this)"><span class="gift">🎁</span></div>
+      <div class="box" onclick="openBox(this)"><span class="gift">🎁</span></div>
+      <div class="box" onclick="openBox(this)"><span class="gift">🎁</span></div>
+      <div class="box" onclick="openBox(this)"><span class="gift">🎁</span></div>
+      <div class="box" onclick="openBox(this)"><span class="gift">🎁</span></div>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <div class="claim-note" id="claimNote">
+      <div class="claim-warning">⚠️ SCREENSHOT HADIAHMU SEKARANG!</div>
+      <div class="claim-sub">Setelah screenshot, tekan tombol di bawah untuk klaim.</div>
+      <a href="https://v2.zopim.com/widget/livechat.html?key=5m6lOZKWISyhAwki4ViNwguDdmyQkWF2" id="claimBtn" target="_blank">🎁 KLAIM DISINI</a>
+    </div>
+
+    <div class="countdown" id="countdown">
+      <span id="countdownText">⏰ Hadiah akan hangus dalam:</span>
+      <span id="timer">01:00:00</span>
+    </div>
+
+    <div class="winner-list">
+      <h3>🏆 LIVE WINNER</h3>
+      <div class="live-winner">
+        <div class="winner-name" id="winnerName">U******8</div>
+        <div class="winner-prize" id="winnerPrize">100RB</div>
+        <div class="winner-time" id="winnerTime">baru saja menang</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let sudahMain = false;
+let siapPilih = false;
+let runningLight;
+let audioCtx;
+
+const hadiah = [
+  "10RB","10RB","10RB",
+  "50RB","50RB",
+  "100RB",
+  "250RB",
+  "500RB",
+  "1JT"
+];
+
+function playTone(freq,duration,type="sine"){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    gain.gain.setValueAtTime(0.04,audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime + duration);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }catch(e){}
+}
+
+function mulaiGame(){
+  const input = document.getElementById("username");
+  const errorMsg = document.getElementById("errorMsg");
+  const username = input.value.trim().toLowerCase();
+
+  if(username === ""){
+    errorMsg.innerHTML = "❌ Username wajib diisi.";
+    return;
+  }
+
+  let usedUsers = JSON.parse(localStorage.getItem("usedUsers")) || [];
+
+  if(usedUsers.includes(username)){
+    errorMsg.innerHTML = "❌ Username ini sudah pernah digunakan.";
+    return;
+  }
+
+  usedUsers.push(username);
+  localStorage.setItem("usedUsers", JSON.stringify(usedUsers));
+
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("gameBox").style.display = "block";
+
+  document.getElementById("welcomeText").innerHTML =
+    "Halo <b style='color:#ffd700'>" + username + "</b>, pilih satu gift box dan temukan hadiahmu.";
+
+  startShuffle();
+}
+
+function startShuffle(){
+  const boxes = document.querySelectorAll(".box");
+  let currentIndex = 0;
+
+  runningLight = setInterval(() => {
+    boxes.forEach(box => box.classList.remove("highlight"));
+    boxes[currentIndex].classList.add("highlight");
+    playTone(520,0.05,"square");
+
+    currentIndex++;
+    if(currentIndex >= boxes.length) currentIndex = 0;
+  }, 120);
+
+  setTimeout(() => {
+    clearInterval(runningLight);
+    boxes.forEach(box => {
+      box.classList.remove("highlight");
+      box.classList.add("ready");
+    });
+
+    siapPilih = true;
+    document.getElementById("status").innerHTML =
+      "🎁 Pilih salah satu gift box sekarang!";
+  }, 4000);
+}
+
+function openBox(box){
+  if(!siapPilih || sudahMain) return;
+
+  sudahMain = true;
+
+  const randomHadiah = hadiah[Math.floor(Math.random() * hadiah.length)];
+  box.classList.add("break");
+
+  document.getElementById("status").innerHTML =
+    "💥 Membuka gift box...";
+
+  setTimeout(() => {
+    box.classList.add("open");
+    box.innerHTML = `<span class="reward">${randomHadiah}</span>`;
+
+    const result = document.getElementById("result");
+    const claimBtn = document.getElementById("claimBtn");
+
+    if(randomHadiah === "1JT"){
+      document.body.classList.add("jackpot");
+      result.classList.add("jackpot-result");
+      result.innerHTML = "💥 JACKPOT! ANDA MENDAPATKAN 1JT 🎉";
+      claimBtn.innerHTML = "🔥 CLAIM JACKPOT SEKARANG";
+      document.getElementById("countdownText").innerHTML = "⏰ Batas klaim JACKPOT:";
+      startCountdown(24 * 60 * 60);
+    }else{
+      result.innerHTML = "🎉 SELAMAT! HADIAH ANDA " + randomHadiah;
+      document.getElementById("countdownText").innerHTML = "⏰ Hadiah akan hangus dalam:";
+      startCountdown(60 * 60);
+    }
+
+    document.getElementById("status").innerHTML =
+      "✅ Hadiah berhasil dibuka!";
+
+    document.getElementById("claimNote").style.display = "block";
+    document.getElementById("countdown").style.display = "block";
+
+    createConfetti(randomHadiah === "1JT" ? 150 : 80);
+  }, 450);
+}
+
+function startCountdown(seconds){
+  const timer = document.getElementById("timer");
+  const countdownBox = document.getElementById("countdown");
+
+  const count = setInterval(() => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+
+    timer.innerHTML =
+      String(h).padStart(2,"0") + ":" +
+      String(m).padStart(2,"0") + ":" +
+      String(s).padStart(2,"0");
+
+    if(seconds <= 600){
+      countdownBox.classList.add("danger");
+    }
+
+    seconds--;
+
+    if(seconds < 0){
+      clearInterval(count);
+      timer.innerHTML = "00:00:00";
+    }
+  },1000);
+}
+
+function createConfetti(total){
+  for(let i = 0; i < total; i++){
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = ["#ffd700","#ff4444","#00e676","#40c4ff","#ff9100","#ffffff"][Math.floor(Math.random()*6)];
+    c.style.animationDuration = (2 + Math.random() * 2) + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+/* LIVE WINNER BERGANTI SETIAP 2 DETIK */
+const hadiahList = [
+  "50RB","50RB","50RB",
+  "100RB","100RB",
+  "250RB",
+  "500RB",
+  "1JT"
+];
+
+const waktuList = [
+  "baru saja menang",
+  "5 detik lalu",
+  "12 detik lalu",
+  "18 detik lalu",
+  "25 detik lalu"
+];
+
+function randomUser(){
+  const num = Math.floor(100000 + Math.random() * 900000);
+  return "U******" + String(num).slice(-1);
+}
+
+function showWinner(){
+  const hadiah = hadiahList[Math.floor(Math.random() * hadiahList.length)];
+  const waktu = waktuList[Math.floor(Math.random() * waktuList.length)];
+
+  const name = document.getElementById("winnerName");
+  const prize = document.getElementById("winnerPrize");
+  const time = document.getElementById("winnerTime");
+
+  name.style.animation = "none";
+  prize.style.animation = "none";
+  time.style.animation = "none";
+
+  void name.offsetWidth;
+
+  name.innerHTML = randomUser();
+  prize.innerHTML = "🎁 " + hadiah;
+  time.innerHTML = waktu;
+
+  name.style.animation = "winnerFade .5s";
+  prize.style.animation = "winnerFade .5s";
+  time.style.animation = "winnerFade .5s";
+}
+
+showWinner();
+setInterval(showWinner,2000);
+</script>
+
+</body>
+</html>
